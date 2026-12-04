@@ -3,6 +3,7 @@ import { AdBlockerNotice } from './components/AdBlockerNotice';
 import { AdSlot } from './components/AdSlot';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
 import { CategoriesSection } from './components/CategoriesSection';
+import { ComingSoonPage } from './components/ComingSoonPage';
 import {
   COOKIE_CONSENT_STORAGE_KEY,
   CookieConsentBanner,
@@ -653,7 +654,103 @@ function AppShell() {
   );
 }
 
+export const COMING_SOON_MODE = true;
+const COMING_SOON_PATH = '/coming-soon';
+
+function ComingSoonGate() {
+  const { preference: themePreference, setPreference: setThemePreference } = useTheme();
+  const [redirectedFromPath, setRedirectedFromPath] = useState<string | null>(() => {
+    const raw = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    const clean = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+    return clean !== '/' && clean !== COMING_SOON_PATH && clean !== '/index.html' ? raw : null;
+  });
+
+  useEffect(() => {
+    const enforceComingSoonUrl = () => {
+      const currentClean = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+      if (currentClean !== COMING_SOON_PATH || window.location.search || window.location.hash) {
+        if (currentClean !== '/' && currentClean !== COMING_SOON_PATH && currentClean !== '/index.html') {
+          setRedirectedFromPath(
+            `${window.location.pathname}${window.location.search}${window.location.hash}`
+          );
+        }
+        window.history.replaceState(null, '', COMING_SOON_PATH);
+      }
+    };
+
+    enforceComingSoonUrl();
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+
+    document.title = 'VCPL Tools — Coming Soon | Live at vcpltools.vercel.app';
+    const descMeta = document.querySelector('meta[name="description"]');
+    if (descMeta) {
+      descMeta.setAttribute(
+        'content',
+        'VCPL Tools is coming soon on this workspace. Visit our active live platform at https://vcpltools.vercel.app/ or reach out to Arjun Bangera and Kaushik Bangera.'
+      );
+    }
+
+    const handleInterceptInternalLink = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest('a[href]') as HTMLAnchorElement | null;
+      if (!anchor) return;
+
+      const hrefAttr = anchor.getAttribute('href') || '';
+      if (
+        !hrefAttr ||
+        hrefAttr.startsWith('mailto:') ||
+        hrefAttr.startsWith('tel:') ||
+        anchor.target === '_blank'
+      ) {
+        return;
+      }
+
+      try {
+        const parsed = new URL(anchor.href, window.location.origin);
+        if (parsed.origin !== window.location.origin) {
+          return;
+        }
+        event.preventDefault();
+        const attempted = `${parsed.pathname}${parsed.search}${parsed.hash}`;
+        const attemptedClean = parsed.pathname.replace(/\/+$/, '').toLowerCase() || '/';
+        if (attemptedClean !== COMING_SOON_PATH && attemptedClean !== '/') {
+          setRedirectedFromPath(attempted);
+        }
+        window.history.replaceState(null, '', COMING_SOON_PATH);
+        window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+      } catch {
+        // Ignore malformed href values
+      }
+    };
+
+    window.addEventListener('popstate', enforceComingSoonUrl);
+    window.addEventListener('hashchange', enforceComingSoonUrl);
+    document.addEventListener('click', handleInterceptInternalLink, true);
+
+    return () => {
+      window.removeEventListener('popstate', enforceComingSoonUrl);
+      window.removeEventListener('hashchange', enforceComingSoonUrl);
+      document.removeEventListener('click', handleInterceptInternalLink, true);
+    };
+  }, []);
+
+  return (
+    <>
+      <CustomCursor />
+      <ComingSoonPage
+        redirectedFromPath={redirectedFromPath}
+        themePreference={themePreference}
+        onChangeTheme={setThemePreference}
+      />
+    </>
+  );
+}
+
 export default function App() {
+  if (COMING_SOON_MODE) {
+    return <ComingSoonGate />;
+  }
+
   return (
     <EnterpriseAuthProvider>
       <AppShell />
