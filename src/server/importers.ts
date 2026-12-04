@@ -776,12 +776,17 @@ export function parseUploadPayloadToRows(
 }
 
 async function downloadTextOrCache(url: string, cacheFileName: string): Promise<string> {
-  const cacheDir = path.resolve(process.cwd(), '.cache');
-  if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir, { recursive: true });
+  const cacheDir = process.env.VERCEL
+    ? path.join('/tmp', 'vcpl_cache')
+    : path.resolve(process.cwd(), '.cache');
   const cachePath = path.join(cacheDir, cacheFileName);
 
-  if (fs.existsSync(cachePath) && fs.statSync(cachePath).size > 1024) {
-    return fs.readFileSync(cachePath, 'utf8');
+  try {
+    if (fs.existsSync(cachePath) && fs.statSync(cachePath).size > 1024) {
+      return fs.readFileSync(cachePath, 'utf8');
+    }
+  } catch {
+    // Ignore cache read failure and fetch directly
   }
 
   const res = await fetch(url, {
@@ -791,7 +796,12 @@ async function downloadTextOrCache(url: string, cacheFileName: string): Promise<
     throw new Error(`Failed to fetch ${url}: HTTP ${res.status}`);
   }
   const text = await res.text();
-  fs.writeFileSync(cachePath, text, 'utf8');
+  try {
+    if (!fs.existsSync(cacheDir)) fs.mkdirSync(cacheDir, { recursive: true });
+    fs.writeFileSync(cachePath, text, 'utf8');
+  } catch {
+    // Non-fatal on read-only serverless filesystems
+  }
   return text;
 }
 

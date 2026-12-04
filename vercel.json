@@ -67,6 +67,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api",
+      "destination": "/api/index"
+    },
+    {
       "source": "/api/(.*)",
       "destination": "/api/index"
     },
@@ -95,11 +99,11 @@
       "destination": "/api/index"
     },
     {
-      "source": "/:key([a-zA-Z0-9-]{8,128}\\.txt)",
+      "source": "/:key([a-zA-Z0-9-]+).txt",
       "destination": "/api/index"
     },
     {
-      "source": "/((?!api/).*)",
+      "source": "/((?!api/|assets/).*)",
       "destination": "/index.html"
     }
   ]

@@ -1,4 +1,4 @@
-import { FAQ_ITEMS } from '../components/FaqSection.tsx';
+import { FAQ_ITEMS } from '../data/faqData.ts';
 import {
   BLOG_AUTHORS,
   estimatePostWordCount,

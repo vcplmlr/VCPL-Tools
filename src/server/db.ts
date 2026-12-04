@@ -1,6 +1,9 @@
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync } from 'node:sqlite';
+
+const require = createRequire(import.meta.url);
 
 export const DATA_DIR = process.env.VERCEL
   ? path.join('/tmp', 'vcpl_data')
@@ -9,6 +12,22 @@ export const DB_FILE_PATH = path.join(DATA_DIR, 'vcpl_directory.db');
 
 let dbInstance: DatabaseSync | null = null;
 
+function loadSqliteDatabaseSync(): typeof DatabaseSync {
+  try {
+    const mod = require('node:sqlite') as { DatabaseSync?: typeof DatabaseSync };
+    if (mod && typeof mod.DatabaseSync === 'function') {
+      return mod.DatabaseSync;
+    }
+  } catch (err) {
+    throw new Error(
+      `SQLite runtime unavailable in this environment (${err instanceof Error ? err.message : String(err)}). Configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY for production serverless storage.`
+    );
+  }
+  throw new Error(
+    'SQLite DatabaseSync constructor unavailable. Configure SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.'
+  );
+}
+
 export function getDb(): DatabaseSync {
   if (dbInstance) return dbInstance;
 
@@ -16,7 +35,8 @@ export function getDb(): DatabaseSync {
     fs.mkdirSync(DATA_DIR, { recursive: true });
   }
 
-  const db = new DatabaseSync(DB_FILE_PATH);
+  const DatabaseSyncCtor = loadSqliteDatabaseSync();
+  const db = new DatabaseSyncCtor(DB_FILE_PATH);
   db.exec('PRAGMA journal_mode = WAL;');
   db.exec('PRAGMA synchronous = NORMAL;');
   db.exec('PRAGMA temp_store = MEMORY;');

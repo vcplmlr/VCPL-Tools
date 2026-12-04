@@ -900,7 +900,9 @@ export async function runScheduledBlogCatchUp(options?: {
   catchUpInFlight = (async () => {
     let newlyPublished = 0;
     try {
-      const db = getDb();
+      if (!getSupabaseAdminClient()) {
+        getDb();
+      }
       const { istDate: todayIstDate, minutesSinceMidnight } = getCurrentIstClock();
       const launchDay = parseIsoDayNumber(LAUNCH_IST_DATE);
       const todayDay = parseIsoDayNumber(todayIstDate);
