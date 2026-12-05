@@ -262,6 +262,7 @@ export function ComingSoonPage({
 
                 <a
                   href={LIVE_VCPL_URL}
+                  data-external-redirect="true"
                   onClick={handleDirectRedirect}
                   className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-[#2F3E4E] dark:bg-slate-800 hover:bg-[#1E293B] dark:hover:bg-slate-700 text-[#FFFDF5] font-display font-bold text-sm border-[1.5px] border-[#2F3E4E] dark:border-slate-600 shadow-[0_4px_0_#18222C] dark:shadow-[0_4px_0_#020617] hover:-translate-y-0.5 active:translate-y-0.5 transition-all whitespace-nowrap shrink-0"
                 >

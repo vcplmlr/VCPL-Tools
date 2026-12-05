@@ -1,6 +1,7 @@
 import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
+import { COMING_SOON_MODE, COMING_SOON_PATH } from '../config/siteMode.ts';
 import {
   BLOG_AUTHORS,
   estimatePostWordCount,
@@ -143,7 +144,14 @@ export function injectServerSideSeoIntoHtml(
     },
   ];
 
-  if (activeBlogPost) {
+  if (COMING_SOON_MODE || route.view === 'coming-soon') {
+    canonicalPath = COMING_SOON_PATH;
+    title = 'VCPL Tools — Coming Soon | Live at vcpltools.vercel.app';
+    description =
+      'VCPL Tools is coming soon on this workspace. Visit our active live platform at https://vcpltools.vercel.app/ or reach out to Arjun Bangera and Kaushik Bangera.';
+    keywords = 'VCPL Tools, Coming Soon, vcpltools.vercel.app, Arjun Bangera, Kaushik Bangera';
+    breadcrumbItems.push({ name: 'Coming Soon', item: `${cleanOrigin}${COMING_SOON_PATH}` });
+  } else if (activeBlogPost) {
     canonicalPath = getBlogPath(activeBlogPost.slug);
     title = activeBlogPost.seoTitle || `${activeBlogPost.title} | VCPL Tools`;
     description = activeBlogPost.seoDescription || activeBlogPost.excerpt;

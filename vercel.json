@@ -65,6 +65,23 @@
       "schedule": "30 3 * * *"
     }
   ],
+  "redirects": [
+    {
+      "source": "/income-tax-fy-2026-27.html",
+      "destination": "/coming-soon",
+      "permanent": false
+    },
+    {
+      "source": "/404.html",
+      "destination": "/coming-soon",
+      "permanent": false
+    },
+    {
+      "source": "/assets/aistudio/:path*.html",
+      "destination": "/coming-soon",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/api",

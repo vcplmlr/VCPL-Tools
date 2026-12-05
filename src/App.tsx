@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { AdBlockerNotice } from './components/AdBlockerNotice';
 import { AdSlot } from './components/AdSlot';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
@@ -22,6 +22,7 @@ import { TopLoadingBar, emitGlobalProgress } from './components/TopLoadingBar';
 import { WhatsAppChatWidget } from './components/WhatsAppChatWidget';
 import { WhatsNewSection } from './components/WhatsNewSection';
 import { OPEN_COOKIE_BANNER_EVENT } from './config/adsense';
+import { COMING_SOON_MODE, COMING_SOON_PATH } from './config/siteMode';
 import { EnterpriseAuthProvider, useEnterpriseAuth } from './context/EnterpriseAuthContext';
 import { mergeDynamicBlogPosts } from './data/blogPostsData';
 import { HttpErrorCode } from './data/errorPagesData';
@@ -654,8 +655,7 @@ function AppShell() {
   );
 }
 
-export const COMING_SOON_MODE = true;
-const COMING_SOON_PATH = '/coming-soon';
+export { COMING_SOON_MODE };
 
 function ComingSoonGate() {
   const { preference: themePreference, setPreference: setThemePreference } = useTheme();
@@ -665,11 +665,15 @@ function ComingSoonGate() {
     return clean !== '/' && clean !== COMING_SOON_PATH && clean !== '/index.html' ? raw : null;
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const enforceComingSoonUrl = () => {
       const currentClean = window.location.pathname.replace(/\/+$/, '').toLowerCase() || '/';
       if (currentClean !== COMING_SOON_PATH || window.location.search || window.location.hash) {
-        if (currentClean !== '/' && currentClean !== COMING_SOON_PATH && currentClean !== '/index.html') {
+        if (
+          currentClean !== '/' &&
+          currentClean !== COMING_SOON_PATH &&
+          currentClean !== '/index.html'
+        ) {
           setRedirectedFromPath(
             `${window.location.pathname}${window.location.search}${window.location.hash}`
           );
@@ -681,13 +685,23 @@ function ComingSoonGate() {
     enforceComingSoonUrl();
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
 
-    document.title = 'VCPL Tools — Coming Soon | Live at vcpltools.vercel.app';
-    const descMeta = document.querySelector('meta[name="description"]');
-    if (descMeta) {
-      descMeta.setAttribute(
-        'content',
-        'VCPL Tools is coming soon on this workspace. Visit our active live platform at https://vcpltools.vercel.app/ or reach out to Arjun Bangera and Kaushik Bangera.'
-      );
+    const pageTitle = 'VCPL Tools — Coming Soon | Live at vcpltools.vercel.app';
+    const pageDesc =
+      'VCPL Tools is coming soon on this workspace. Visit our active live platform at https://vcpltools.vercel.app/ or reach out to Arjun Bangera and Kaushik Bangera.';
+
+    document.title = pageTitle;
+    const setMeta = (selector: string, val: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute('content', val);
+    };
+    setMeta('meta[name="description"]', pageDesc);
+    setMeta('meta[property="og:title"]', pageTitle);
+    setMeta('meta[property="og:description"]', pageDesc);
+    setMeta('meta[name="twitter:title"]', pageTitle);
+    setMeta('meta[name="twitter:description"]', pageDesc);
+    const canonicalEl = document.getElementById('vcpl-canonical');
+    if (canonicalEl) {
+      canonicalEl.setAttribute('href', `${window.location.origin}${COMING_SOON_PATH}`);
     }
 
     const handleInterceptInternalLink = (event: MouseEvent) => {
@@ -700,7 +714,8 @@ function ComingSoonGate() {
         !hrefAttr ||
         hrefAttr.startsWith('mailto:') ||
         hrefAttr.startsWith('tel:') ||
-        anchor.target === '_blank'
+        anchor.target === '_blank' ||
+        anchor.dataset.externalRedirect === 'true'
       ) {
         return;
       }

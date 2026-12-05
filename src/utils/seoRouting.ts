@@ -43,6 +43,7 @@ export {
 
 export type ParsedRoute =
   | { view: 'home' }
+  | { view: 'coming-soon' }
   | { view: 'all-tools'; filter: ToolFilterType; initialQuery?: string }
   | { view: 'tool'; toolId: string; fullScreen?: boolean; subParam?: string }
   | { view: 'legal'; slug: LegalPageSlug }
@@ -131,6 +132,9 @@ export function parseLocationToRoute(pathname: string, search: string): ParsedRo
     }
     if (seg in ERROR_SLUG_ALIASES) {
       return { view: 'not-found', path: pathname, statusCode: ERROR_SLUG_ALIASES[seg] };
+    }
+    if (seg === 'coming-soon') {
+      return { view: 'coming-soon' };
     }
     if (seg === 'locked' || seg === 'locked-tools') {
       return { view: 'all-tools', filter: 'VCPL', initialQuery };
@@ -467,6 +471,13 @@ export function applySeoForRoute(route: ParsedRoute) {
     description = `Complete site directory and XML sitemap for all ${PUBLIC_TOOLS_CATALOG.length} browser-based utilities, suites, blog guides, and policy pages on VCPL Tools.`;
     keywords = 'VCPL Tools sitemap, XML sitemap, all browser tools index, Arjun Bangera, Kaushik Bangera';
     breadcrumbItems.push({ name: 'Sitemap', item: `${origin}${path}` });
+  } else if (route.view === 'coming-soon') {
+    path = '/coming-soon';
+    title = 'VCPL Tools — Coming Soon | Live at vcpltools.vercel.app';
+    description =
+      'VCPL Tools is coming soon on this workspace. Visit our active live platform at https://vcpltools.vercel.app/ or contact Arjun Bangera and Kaushik Bangera.';
+    keywords = 'VCPL Tools, Coming Soon, vcpltools.vercel.app, Arjun Bangera, Kaushik Bangera';
+    breadcrumbItems.push({ name: 'Coming Soon', item: `${origin}/coming-soon` });
   } else if (route.view === 'not-found') {
     const errorCode = route.statusCode ?? 404;
     const errorMeta = ERROR_PAGES_CONFIG[errorCode] ?? ERROR_PAGES_CONFIG[404];

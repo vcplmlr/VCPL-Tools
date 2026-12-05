@@ -7,6 +7,7 @@ import { WhatsAppIcon } from './WhatsAppIcon';
 
 export type WhatsAppPageView =
   | 'home'
+  | 'coming-soon'
   | 'all-tools'
   | 'tool'
   | 'legal'

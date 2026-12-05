@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
+import { COMING_SOON_MODE, COMING_SOON_PATH } from './src/config/siteMode.ts';
 import { startBackendBlogScheduler } from './src/server/blogScheduler.ts';
 import { getDb } from './src/server/db.ts';
 import { seedRtoIfEmpty } from './src/server/importers.ts';
@@ -71,6 +72,21 @@ async function startServer() {
 
   registerSeoAndAdSenseRoutes(app);
   app.use('/api', createApiRouter());
+
+  if (COMING_SOON_MODE) {
+    app.use((req, res, next) => {
+      const lower = req.path.toLowerCase();
+      if (
+        lower === '/income-tax-fy-2026-27.html' ||
+        lower === '/404.html' ||
+        (lower.startsWith('/assets/aistudio/') && lower.endsWith('.html'))
+      ) {
+        res.redirect(307, COMING_SOON_PATH);
+        return;
+      }
+      next();
+    });
+  }
 
   if (process.env.NODE_ENV !== 'production') {
     const disableHmr = process.env.DISABLE_HMR === 'true';
