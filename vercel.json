@@ -77,7 +77,7 @@
       "permanent": false
     },
     {
-      "source": "/assets/aistudio/:path*.html",
+      "source": "/assets/aistudio/(.*).html",
       "destination": "/coming-soon",
       "permanent": false
     }
